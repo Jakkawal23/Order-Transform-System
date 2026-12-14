@@ -369,7 +369,7 @@
   $("exportBtn").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }));
-    a.download = "ตั้งค่า-ตัวช่วยกรอกออเดอร์.json";
+    a.download = "order-helper-settings.json";
     a.click();
   };
   $("importInput").addEventListener("change", async (e) => {

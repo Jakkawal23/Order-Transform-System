@@ -1,4 +1,4 @@
-// node web/build.js  → builds the single-file page "ตัวช่วยกรอกออเดอร์.html" in the project folder
+// node web/build.js  → builds the single-file page index.html in the project folder
 const fs = require("fs");
 const path = require("path");
 const S = (p) => fs.readFileSync(path.join(__dirname, p), "utf8");
@@ -12,6 +12,6 @@ const parts = {
   "/*APP*/": safe(S("src/app.js")),
 };
 for (const [k, v] of Object.entries(parts)) html = html.split(k).join(v); // no $-pattern surprises
-const out = path.join(__dirname, "..", "ตัวช่วยกรอกออเดอร์.html");
+const out = path.join(__dirname, "..", "index.html");
 fs.writeFileSync(out, html);
 console.log("built", out, Math.round(html.length / 1024), "KB");

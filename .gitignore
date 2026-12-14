@@ -4,7 +4,7 @@
 *.csv
 *.pdf
 # exported page settings
-ตั้งค่า-*.json
+order-helper-settings*.json
 
 node_modules/
 .claude/
