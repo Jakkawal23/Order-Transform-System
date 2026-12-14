@@ -1,0 +1,4 @@
+* text=auto
+web/vendor/* -text
+*.html linguist-generated=true
+web/src/*.html linguist-generated=false

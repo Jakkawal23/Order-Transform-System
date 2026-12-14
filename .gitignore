@@ -1,0 +1,12 @@
+# customer order files must never be committed
+*.xlsx
+*.xls
+*.csv
+*.pdf
+# exported page settings
+ตั้งค่า-*.json
+
+node_modules/
+.claude/
+.DS_Store
+Thumbs.db

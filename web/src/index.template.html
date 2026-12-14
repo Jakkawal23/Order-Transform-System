@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวช่วยกรอกออเดอร์ต้นไม้</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>ตัวช่วยกรอกออเดอร์ต้นไม้</h1>
+    <p class="sub">ลากไฟล์จาก Shopee / TikTok / Lazada มาวาง → ตรวจแถวสีเหลือง → กดคัดลอก → วางใน Google Sheet</p>
+    <p class="privacy">🔒 ไฟล์ถูกอ่านในเครื่องนี้เท่านั้น ไม่มีการส่งขึ้นอินเทอร์เน็ต</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2><span class="step">1</span> ใส่ไฟล์ออเดอร์</h2>
+    <label id="drop" class="drop">
+      <input id="fileInput" type="file" multiple accept=".xlsx,.xls,.csv">
+      <strong>ลากไฟล์มาวางที่นี่</strong> หรือคลิกเพื่อเลือก
+      <span class="hint">Excel / CSV ที่ export จาก Seller Center ใส่หลายไฟล์ หลายร้าน หลายวัน พร้อมกันได้</span>
+    </label>
+    <table id="fileTable" class="files hidden">
+      <thead><tr><th>ไฟล์</th><th>แพลตฟอร์ม</th><th>ออเดอร์</th><th>ร้าน (เลือก)</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="fileMsgs"></div>
+  </section>
+
+  <section id="optCard" class="card hidden">
+    <h2><span class="step">2</span> ตั้งค่ารอบนี้</h2>
+    <div class="opts">
+      <label>เดือนที่จะกรอก <select id="month"></select></label>
+      <label>เริ่มเลข "รายการที่" <input id="startNo" type="number" min="1" value="1"></label>
+      <label title="ใช้กับออเดอร์ที่ยังไม่มีวันส่งในไฟล์">วันที่สำหรับออเดอร์ที่ยังไม่ส่ง <input id="fallbackDate" type="date"></label>
+    </div>
+    <p class="hint">"รายการที่" ให้ใส่เลขถัดจากแถวสุดท้ายในแถบเดือนนั้น เช่น ถ้าแถวสุดท้ายคือ 120 ให้ใส่ 121</p>
+  </section>
+
+  <section id="resCard" class="card hidden">
+    <h2><span class="step">3</span> ตรวจและคัดลอกไป Google Sheet</h2>
+    <div class="stats" id="stats"></div>
+    <div class="actions">
+      <button id="copyBtn" class="primary">📋 คัดลอกแถว (A–H) ไปวางใน Google Sheet</button>
+      <label class="chk"><input id="includeCheck" type="checkbox" checked> รวมแถวสีเหลือง (ที่ต้องตรวจ)</label>
+      <label class="chk" title="แถบเดือนในชีตมีสูตรในคอลัมน์ I–O อยู่แล้ว ปกติไม่ต้องติ๊ก"><input id="withNumbers" type="checkbox"> คัดลอกถึงคอลัมน์ O (ใส่ตัวเลขแทนสูตร)</label>
+    </div>
+    <p class="hint">หลังกดคัดลอก: เปิดแถบเดือนใน Google Sheet → คลิกช่อง <b>A</b> ของแถวว่างแรก → กด <b>Ctrl+V</b>.
+      คอลัมน์ I–O (จำนวนต้น ต้นทุน ค่าใช้จ่าย…) ชีตคำนวณเองจากสูตร หน้านี้คำนวณแบบเดียวกันให้ดูก่อน
+      (คอลัมน์ "หมายเลขคำสั่งซื้อ" ต้องตั้งเป็น <i>ข้อความธรรมดา</i> ไม่อย่างนั้นเลข TikTok จะเพี้ยน)</p>
+    <div class="legend"><span class="sw warn"></span> ต้องตรวจ <span class="sw info"></span> มีหมายเหตุ</div>
+    <div class="tableWrap">
+      <table id="rows" class="rows sheet">
+        <thead><tr><th>รายการที่</th><th>วันที่</th><th>รายละเอียด</th><th>ช่องทาง</th><th>หมายเลขคำสั่งซื้อ</th><th>ร้านค้า</th><th>ผู้ส่ง</th><th>Tag</th>
+          <th class="n">จำนวนต้น</th><th class="n">ต้นทุนต้นไม้</th><th class="n">ค่าใช้จ่าย</th><th class="n">ค่าใช้จ่ายรวม</th><th class="n">รายได้จริง</th><th class="n">กำไร (ขาดทุน)</th><th class="n">กำไรต่อต้น</th><th>หมายเหตุ</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p id="otherMonths" class="hint"></p>
+  </section>
+
+  <section id="dashCard" class="card hidden">
+    <div class="dashHead">
+      <h2><span class="step">4</span> Dashboard</h2>
+      <div class="actions">
+        <label class="chk"><input id="allTags" type="checkbox"> แสดงทุก Tag (รวมที่เป็น 0)</label>
+        <button id="copyDashBtn">📋 คัดลอก Dashboard ไปวางในชีต</button>
+      </div>
+    </div>
+    <div id="dash" class="dash">
+      <div class="dashTitle"><b id="dashTitle"></b><span id="dashSub"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="dgrid">
+        <div class="panel pay"><h3>ค่าต้นไม้ที่ต้องจ่าย (แยกตาม Tag)</h3><table id="dTags" class="mini"></table></div>
+        <div class="panel sump"><h3>สรุปยอดที่ต้องจ่าย</h3><table id="dPay" class="mini"></table>
+          <h3>แยกตามแพลตฟอร์ม</h3><table id="dPlat" class="mini"></table></div>
+        <div class="panel boxp"><h3>จำนวนต้นต่อออเดอร์ / ขนาดกล่อง</h3><table id="dBox" class="mini grid"></table></div>
+        <div class="panel wide"><h3>ออเดอร์และต้น แยกร้าน × ช่องทาง</h3><table id="dShop" class="mini grid"></table></div>
+        <div class="panel wide"><h3>ค่าใช้จ่ายและกำไร แยกร้าน × ช่องทาง</h3><table id="dCost" class="mini grid"></table></div>
+        <div class="panel full"><h3>ออเดอร์และจำนวนต้นรายวัน</h3><div id="dChart" class="chart"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sumCard" class="card hidden">
+    <h2>เทียบกับ Seller Center</h2>
+    <table id="sumPlatform" class="mini"></table>
+    <p class="hint">"ตัดออก" = ยกเลิก/ส่งคืน/คืนเงิน/ยังไม่ชำระ, "ผลไม้" = ผลอโวคาโด้ที่ไม่ใช่ต้นไม้ (นับทุกเดือนในไฟล์)</p>
+    <details><summary>ออเดอร์ที่ตัดออก (<span id="exCount">0</span>)</summary><table id="excluded" class="mini"></table></details>
+  </section>
+
+  <section class="card">
+    <details id="costSettings">
+      <summary>💰 ตั้งค่าต้นทุน (ราคาต้นไม้ / ค่ากล่อง / ค่าดำเนินการ)</summary>
+      <p class="hint">แก้ตัวเลขแล้วกด Enter หรือคลิกที่อื่น ระบบคำนวณใหม่ทันทีและจำไว้ในเครื่องนี้</p>
+      <div class="costgrid">
+        <div><h3>ต้นทุนต้นไม้ต่อต้น (แถบ Tag)</h3><table id="costTable" class="mini"></table></div>
+        <div>
+          <h3>ค่ากล่อง / ค่าดำเนินการต่อออเดอร์</h3><table id="tierTable" class="mini"></table>
+          <div class="actions"><button id="addTier">+ เพิ่มขั้น</button></div>
+          <h3>ค่าดำเนินการเพิ่มต่อต้น แยกร้าน</h3><table id="feeTable" class="mini"></table>
+          <p class="hint">ในชีตคือช่อง "MedoiFarm" = จำนวนต้นของ Me Doi Farm × 10 บวกเข้า Total</p>
+          <div class="actions"><button id="resetCost" class="danger">คืนค่าต้นทุนเริ่มต้น</button></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details id="settings">
+      <summary>⚙️ ตั้งค่า / สิ่งที่ระบบจำไว้</summary>
+      <div class="opts">
+        <label>ผู้ส่ง <input id="sender" type="text"></label>
+      </div>
+      <h3>ชื่อสายพันธุ์ที่ใช้ในคอลัมน์ "รายละเอียด"</h3>
+      <table id="varTable" class="mini"></table>
+      <h3>สินค้าที่สอนระบบไว้</h3>
+      <p class="hint">เมื่อมีสินค้าที่ระบบไม่รู้จัก ให้เลือกแท็กในตารางด้านบน ระบบจะจำไว้ใช้ครั้งต่อไป</p>
+      <table id="learnTable" class="mini"></table>
+      <div class="actions">
+        <button id="exportBtn">ดาวน์โหลดการตั้งค่า (สำรอง/ย้ายเครื่อง)</button>
+        <label class="btnlike">นำเข้าการตั้งค่า<input id="importInput" type="file" accept=".json" hidden></label>
+        <button id="resetBtn" class="danger">คืนค่าเริ่มต้น</button>
+      </div>
+    </details>
+  </section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script>/*XLSX*/</script>
+<script>/*ENGINE*/</script>
+<script>/*LOADER*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
